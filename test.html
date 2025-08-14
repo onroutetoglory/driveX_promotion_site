@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ride Hailing Hero Slider</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+      }
+
+      .slider-container {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        overflow: hidden;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .slide {
+        position: absolute;
+        width: 100%;
+        max-width: 1200px;
+        padding: 2rem;
+        text-align: center;
+        opacity: 0;
+        transition: opacity 0.5s ease;
+        color: #fff;
+      }
+
+      .slide.active {
+        opacity: 1;
+        position: relative;
+      }
+
+      .slide h1 {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        color: #fff;
+      }
+
+      .slide p {
+        font-size: 1.2rem;
+        color: #eee;
+      }
+
+      .overlay {
+        background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6));
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 0;
+      }
+
+      .slider-content {
+        position: relative;
+        z-index: 1;
+      }
+
+      .nav-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0, 0, 0, 0.5);
+        color: #fff;
+        border: none;
+        padding: 1rem;
+        cursor: pointer;
+        z-index: 2;
+        font-size: 1.5rem;
+      }
+
+      .nav-btn:hover {
+        background: rgba(0, 0, 0, 0.8);
+      }
+
+      .prev {
+        left: 10px;
+      }
+
+      .next {
+        right: 10px;
+      }
+
+      .dots {
+        position: absolute;
+        bottom: 20px;
+        width: 100%;
+        text-align: center;
+        z-index: 2;
+      }
+
+      .dot {
+        display: inline-block;
+        height: 10px;
+        width: 10px;
+        margin: 0 5px;
+        background-color: #bbb;
+        border-radius: 50%;
+        cursor: pointer;
+      }
+
+      .dot.active {
+        background-color: #fff;
+      }
+
+      @media (max-width: 768px) {
+        .slide h1 {
+          font-size: 2rem;
+        }
+
+        .slide p {
+          font-size: 1rem;
+        }
+
+        .nav-btn {
+          padding: 0.8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="slider-container">
+      <div class="overlay"></div>
+
+      <div class="slide active slider-content">
+        <h1>Get a Ride, Fast and Easy</h1>
+        <p>Your personal driver is just a tap away — anytime, anywhere.</p>
+      </div>
+
+      <div class="slide slider-content">
+        <h1>Deliver Anything, Anytime</h1>
+        <p>From food to packages — fast, secure, and trackable delivery.</p>
+      </div>
+
+      <div class="slide slider-content">
+        <h1>Earn On Your Terms</h1>
+        <p>Drive or deliver — flexible hours, steady income.</p>
+      </div>
+
+      <div class="slide slider-content">
+        <h1>One App, Multiple Services</h1>
+        <p>Hail a ride or send a package — all in one simple app.</p>
+      </div>
+
+      <div class="slide slider-content">
+        <h1>Drive. Deliver. Get Paid.</h1>
+        <p>
+          Join thousands of drivers earning daily with freedom and flexibility.
+        </p>
+      </div>
+
+      <div class="slide slider-content">
+        <h1>Your Package, Delivered with Care</h1>
+        <p>
+          We treat every delivery like it’s ours — fast, safe, and reliable.
+        </p>
+      </div>
+
+      <div class="slide slider-content">
+        <h1>Helping You Move Smarter</h1>
+        <p>Whether you're commuting or shipping, we’ve got you covered.</p>
+      </div>
+
+      <div class="slide slider-content">
+        <h1>Join the Movement, Start Earning</h1>
+        <p>Sign up to drive or deliver and unlock new income opportunities.</p>
+      </div>
+
+      <div class="slide slider-content">
+        <h1>Affordable Rides. Trusted Drivers.</h1>
+        <p>
+          Enjoy smooth, budget-friendly rides with background-checked drivers.
+        </p>
+      </div>
+
+      <div class="slide slider-content">
+        <h1>Built for Riders, Drivers & Senders</h1>
+        <p>We’re more than a ride app — we’re your everyday solution.</p>
+      </div>
+
+      <button class="nav-btn prev">&#10094;</button>
+      <button class="nav-btn next">&#10095;</button>
+
+      <div class="dots"></div>
+    </div>
+
+    <script>
+      const slides = document.querySelectorAll(".slide");
+      const prevBtn = document.querySelector(".prev");
+      const nextBtn = document.querySelector(".next");
+      const dotsContainer = document.querySelector(".dots");
+      let current = 0;
+      let timer;
+
+      function createDots() {
+        slides.forEach((_, i) => {
+          const dot = document.createElement("span");
+          dot.classList.add("dot");
+          if (i === 0) dot.classList.add("active");
+          dot.addEventListener("click", () => goToSlide(i));
+          dotsContainer.appendChild(dot);
+        });
+      }
+
+      function updateSlides() {
+        slides.forEach((slide, i) => {
+          slide.classList.toggle("active", i === current);
+        });
+        document.querySelectorAll(".dot").forEach((dot, i) => {
+          dot.classList.toggle("active", i === current);
+        });
+      }
+
+      function goToSlide(index) {
+        current = index;
+        updateSlides();
+        resetTimer();
+      }
+
+      function nextSlide() {
+        current = (current + 1) % slides.length;
+        updateSlides();
+      }
+
+      function prevSlide() {
+        current = (current - 1 + slides.length) % slides.length;
+        updateSlides();
+      }
+
+      function resetTimer() {
+        clearInterval(timer);
+        timer = setInterval(nextSlide, 5000);
+      }
+
+      prevBtn.addEventListener("click", () => {
+        prevSlide();
+        resetTimer();
+      });
+
+      nextBtn.addEventListener("click", () => {
+        nextSlide();
+        resetTimer();
+      });
+
+      createDots();
+      timer = setInterval(nextSlide, 5000);
+    </script>
+  </body>
+</html>
